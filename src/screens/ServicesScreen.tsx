@@ -70,7 +70,6 @@ export default function ServicesScreen() {
           <Pressable
             style={styles.button}
             onPress={()=> navigation.navigate("Booking",{servicio:service.name,})}
-          
           >
             <Text style={styles.buttonText}>
               Seleccionar servicio
