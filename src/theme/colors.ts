@@ -11,6 +11,13 @@ export const lightColors = {
   error: "#C8102E",
   success: "#16A34A",
   buttonText: "#FFFFFF",
+  iconBackground: "#FFF0F2",
+
+  // Colores de la tarjeta principal
+  heroBackground: "#0B2A5B",
+  heroTitle: "#FFFFFF",
+  heroLabel: "#F0B9C3",
+  heroDescription: "#DFE6F1",
 };
 
 export const darkColors = {
@@ -25,4 +32,11 @@ export const darkColors = {
   error: "#F87171",
   success: "#4ADE80",
   buttonText: "#FFFFFF",
+  iconBackground: "#3D1B24",
+
+  // Colores de la tarjeta principal
+  heroBackground: "#14243D",
+  heroTitle: "#FFFFFF",
+  heroLabel: "#F0B9C3",
+  heroDescription: "#DFE6F1",
 };

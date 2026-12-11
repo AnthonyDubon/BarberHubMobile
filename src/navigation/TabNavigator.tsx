@@ -1,12 +1,14 @@
 
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+
 import HomeScreen from "../screens/HomeScreen";
 import ServicesScreen from "../screens/ServicesScreen";
-import AdminLoginScreen from "../screens/AdminLoginScreen";
 import BookingScreen from "../screens/BookingScreen";
+import AdminLoginScreen from "../screens/AdminLoginScreen";
 
-// Declarar las pantallas del navegador de pestañas
+import { useTheme } from "../contexts/ThemeContext";
+
 export type RootTabParamList = {
   Home: undefined;
   Services: undefined;
@@ -14,20 +16,29 @@ export type RootTabParamList = {
   AdminLogin: undefined;
 };
 
-// Crear el navegador
 const Tab = createBottomTabNavigator<RootTabParamList>();
 
 export default function TabNavigator() {
+  // Obtenemos los colores del tema actual
+  const { colors } = useTheme();
+
   return (
     <Tab.Navigator
       initialRouteName="Home"
       screenOptions={{
-        tabBarActiveTintColor: "#C8102E",
-        tabBarInactiveTintColor: "#64748B",
+        tabBarActiveTintColor: colors.error,
+        tabBarInactiveTintColor: colors.secondaryText,
+
         tabBarStyle: {
-          backgroundColor: "#FFFFFF",
-          borderTopColor: "#E5E7EB",
+          backgroundColor: colors.card,
+          borderTopColor: colors.border,
         },
+
+        headerStyle: {
+          backgroundColor: colors.card,
+        },
+
+        headerTintColor: colors.title,
       }}
     >
       <Tab.Screen
@@ -37,7 +48,11 @@ export default function TabNavigator() {
           title: "Inicio",
           headerShown: false,
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
+            <Ionicons
+              name="home"
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
@@ -57,26 +72,26 @@ export default function TabNavigator() {
         }}
       />
 
-     <Tab.Screen
-       name="Booking"
-       component={BookingScreen}
-       options={{
-        title: "Reservar",
-        tabBarIcon: ({ color, size }) => (
-        <Ionicons
-        name="calendar-outline"
-        size={size}
-        color={color}
-        />
-        ),
-       }}
+      <Tab.Screen
+        name="Booking"
+        component={BookingScreen}
+        options={{
+          title: "Reservar",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="calendar-outline"
+              size={size}
+              color={color}
+            />
+          ),
+        }}
       />
 
       <Tab.Screen
         name="AdminLogin"
         component={AdminLoginScreen}
         options={{
-          title: "Admin",
+          title: "Cuenta",
           tabBarIcon: ({ color, size }) => (
             <Ionicons
               name="person-outline"
@@ -89,4 +104,3 @@ export default function TabNavigator() {
     </Tab.Navigator>
   );
 }
-

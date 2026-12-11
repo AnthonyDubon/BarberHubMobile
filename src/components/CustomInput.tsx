@@ -2,7 +2,10 @@
 import { TextInput, StyleSheet } from "react-native";
 import type { KeyboardTypeOptions } from "react-native";
 
-// Propiedades que recibirá nuestro componente
+import { useTheme } from "../contexts/ThemeContext";
+import type { lightColors } from "../theme/colors";
+
+// Propiedades que recibira nuestro componente
 type CustomInputProps = {
   placeholder: string;
   value: string;
@@ -21,10 +24,17 @@ export default function CustomInput({
   error = false,
 }: CustomInputProps) {
 
+  // Obtenemos los colores del tema actual
+  const { colors } = useTheme();
+
+  // Generamos los estilos dinamicos
+  const styles = createStyles(colors);
+
   return (
     <TextInput
       style={[styles.input, error && styles.inputError]}
       placeholder={placeholder}
+      placeholderTextColor={colors.secondaryText}
       value={value}
       onChangeText={onChangeText}
       secureTextEntry={secureTextEntry}
@@ -34,18 +44,21 @@ export default function CustomInput({
   );
 }
 
-const styles = StyleSheet.create({
-  input: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#DDD",
-    borderRadius: 10,
-    padding: 15,
-    marginBottom: 15,
-    fontSize: 16,
-  },
-  inputError: {
-  borderColor: "#C8102E",
-  backgroundColor: "#FFF0F2",
-},
-});
+// Estilos dinamicos del componente
+const createStyles = (colors: typeof lightColors) =>
+  StyleSheet.create({
+    input: {
+      backgroundColor: colors.input,
+      color: colors.text,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 10,
+      padding: 15,
+      marginBottom: 15,
+      fontSize: 16,
+    },
+
+    inputError: {
+      borderColor: colors.error,
+    },
+  });

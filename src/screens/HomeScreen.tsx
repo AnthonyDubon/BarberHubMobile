@@ -1,26 +1,48 @@
 
-import { View, Text, StyleSheet, ScrollView, Pressable,Image } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Pressable,
+  Image,
+} from "react-native";
+
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { RootTabParamList } from "../navigation/TabNavigator";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 
-//EL header controla el titulo de la barberia y las barritas que simulan el menu
-// el content maneja lo que es todo el contenido que se va ver dentro del view
-// el services maneja todas las targetas de services
+import { useTheme } from "../contexts/ThemeContext";
+import type { lightColors } from "../theme/colors";
 
 export default function HomeScreen() {
   const navigation =
-  useNavigation<BottomTabNavigationProp<RootTabParamList>>();
+    useNavigation<BottomTabNavigationProp<RootTabParamList>>();
+
+  // Obtenemos los colores del tema actual
+  const { colors } = useTheme();
+
+  // Generamos los estilos dinamicos
+  const styles = createStyles(colors);
+
   return (
     <ScrollView style={styles.container}>
-        
+
+      {/* Encabezado */}
       <View style={styles.header}>
         <Text style={styles.logo}>BarberHub</Text>
-        <Ionicons name="menu" size={28} color="#0B2A5B" />
+
+        <Ionicons
+          name="menu"
+          size={28}
+          color={colors.title}
+        />
       </View>
 
       <View style={styles.content}>
+
+        {/* Tarjeta principal */}
         <View style={styles.hero}>
           <Text style={styles.label}>BARBERHUB</Text>
 
@@ -29,9 +51,9 @@ export default function HomeScreen() {
           </Text>
 
           <Image
-          source={require("../../assets/images/barberia.png")}
-          style={styles.barberImage}
-          resizeMode="cover"
+            source={require("../../assets/images/barberia.png")}
+            style={styles.barberImage}
+            resizeMode="cover"
           />
 
           <Text style={styles.description}>
@@ -49,6 +71,7 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
+        {/* Seccion de servicios */}
         <Text style={styles.sectionTitle}>
           Nuestros servicios
         </Text>
@@ -56,21 +79,32 @@ export default function HomeScreen() {
         <View style={styles.services}>
 
           <View style={styles.serviceCard}>
-           <MaterialCommunityIcons name="content-cut" size={30} color="#C8102E"/>
+            <MaterialCommunityIcons
+              name="content-cut"
+              size={30}
+              color={colors.error}
+            />
+
             <Text style={styles.serviceName}>
               Corte de cabello
             </Text>
+
             <Text style={styles.serviceDescription}>
               Estilo a tu medida
             </Text>
           </View>
 
           <View style={styles.serviceCard}>
-           <MaterialCommunityIcons name="face-man" size={30} color="#C8102E"
-/>
+            <MaterialCommunityIcons
+              name="face-man"
+              size={30}
+              color={colors.error}
+            />
+
             <Text style={styles.serviceName}>
               Arreglo de barba
             </Text>
+
             <Text style={styles.serviceDescription}>
               Cuidado y precisión
             </Text>
@@ -82,99 +116,108 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F5F6F9",
-  },
-  barberImage: {
-  width: "100%",
-  height: 180,
-  borderRadius: 16,
-  marginBottom: 20,
-},
-  header: {
-    padding: 20,
-    backgroundColor: "#FFFFFF",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  logo: {
-    color: "#0B2A5B",
-    fontSize: 24,
-    fontWeight: "bold",
-  },
-  menu: {
-    color: "#0B2A5B",
-    fontSize: 25,
-  },
-  content: {
-    padding: 20,
-  },
-  hero: {
-    backgroundColor: "#0B2A5B",
-    borderRadius: 18,
-    padding: 24,
-  },
-  label: {
-    color: "#F0B9C3",
-    fontSize: 12,
-    fontWeight: "bold",
-    marginBottom: 14,
-  },
-  title: {
-    color: "#FFFFFF",
-    fontSize: 30,
-    fontWeight: "bold",
-    marginBottom: 16,
-  },
-  description: {
-    color: "#DFE6F1",
-    fontSize: 15,
-    lineHeight: 24,
-    marginBottom: 24,
-  },
-  button: {
-    backgroundColor: "#C8102E",
-    padding: 15,
-    borderRadius: 8,
-    alignItems: "center",
-  },
-  buttonText: {
-    color: "#FFFFFF",
-    fontWeight: "bold",
-    fontSize: 16,
-  },
-  sectionTitle: {
-    fontSize: 23,
-    fontWeight: "bold",
-    color: "#0B2A5B",
-    marginTop: 30,
-    marginBottom: 16,
-  },
-  services: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  serviceCard: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    padding: 16,
-  },
-  serviceIcon: {
-    fontSize: 26,
-    marginBottom: 12,
-  },
-  serviceName: {
-    fontSize: 15,
-    fontWeight: "bold",
-    color: "#111827",
-  },
-  serviceDescription: {
-    fontSize: 12,
-    color: "#6B7280",
-    marginTop: 6,
-  },
-});
+// Estilos dinamicos
+const createStyles = (colors: typeof lightColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+
+    barberImage: {
+      width: "100%",
+      height: 180,
+      borderRadius: 16,
+      marginBottom: 20,
+    },
+
+    header: {
+      padding: 20,
+      backgroundColor: colors.card,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+
+    logo: {
+      color: colors.title,
+      fontSize: 24,
+      fontWeight: "bold",
+    },
+
+    content: {
+      padding: 20,
+    },
+
+    hero: {
+      backgroundColor: colors.heroBackground,
+      borderRadius: 18,
+      padding: 24,
+    },
+
+    label: {
+      color: colors.heroLabel,
+      fontSize: 12,
+      fontWeight: "bold",
+      marginBottom: 14,
+    },
+
+    title: {
+      color: colors.heroTitle,
+      fontSize: 30,
+      fontWeight: "bold",
+      marginBottom: 16,
+    },
+
+    description: {
+      color: colors.heroDescription,
+      fontSize: 15,
+      lineHeight: 24,
+      marginBottom: 24,
+    },
+
+    button: {
+      backgroundColor: colors.primary,
+      padding: 15,
+      borderRadius: 8,
+      alignItems: "center",
+    },
+
+    buttonText: {
+      color: colors.buttonText,
+      fontWeight: "bold",
+      fontSize: 16,
+    },
+
+    sectionTitle: {
+      fontSize: 23,
+      fontWeight: "bold",
+      color: colors.title,
+      marginTop: 30,
+      marginBottom: 16,
+    },
+
+    services: {
+      flexDirection: "row",
+      gap: 12,
+    },
+
+    serviceCard: {
+      flex: 1,
+      backgroundColor: colors.card,
+      borderRadius: 12,
+      padding: 16,
+    },
+
+    serviceName: {
+      fontSize: 15,
+      fontWeight: "bold",
+      color: colors.text,
+    },
+
+    serviceDescription: {
+      fontSize: 12,
+      color: colors.secondaryText,
+      marginTop: 6,
+    },
+  });

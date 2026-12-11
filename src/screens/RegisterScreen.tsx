@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import {
+  View,
   Text,
   StyleSheet,
   TouchableOpacity,
@@ -10,9 +11,15 @@ import {
 
 import CustomInput from "../components/CustomInput";
 import { useAuth } from "../contexts/AuthContext";
+import { useTheme } from "../contexts/ThemeContext";
+import type { lightColors } from "../theme/colors";
 
 export default function RegisterScreen() {
   const { signUp } = useAuth();
+
+  // Obtenemos los colores del tema actual
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
 
   // Estados del formulario
   const [email, setEmail] = useState("");
@@ -68,151 +75,169 @@ export default function RegisterScreen() {
 
   return (
     <ScrollView
+      style={styles.screen}
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.title}>Crear cuenta</Text>
+      <View style={styles.content}>
 
-      <Text style={styles.subtitle}>
-        Registrate para acceder a BarberHub
-      </Text>
+        <Text style={styles.title}>Crear cuenta</Text>
 
-      {/* Correo electronico */}
-      <CustomInput
-        placeholder="Correo electrónico"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        error={submitted && emailError}
-      />
-
-      {submitted && emailError && (
-        <Text style={styles.validationError}>
-          Ingresa un correo válido
+        <Text style={styles.subtitle}>
+          Regístrate para acceder a BarberHub
         </Text>
-      )}
 
-      {/* Contraseña */}
-      <CustomInput
-        placeholder="Contraseña"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        error={submitted && passwordError}
-      />
+        {/* Correo electronico */}
+        <CustomInput
+          placeholder="Correo electrónico"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          error={submitted && emailError}
+        />
 
-      {submitted && passwordError && (
-        <Text style={styles.validationError}>
-          La contraseña debe tener al menos 6 caracteres
-        </Text>
-      )}
-
-      {/* Confirmar contraseña */}
-      <CustomInput
-        placeholder="Confirmar contraseña"
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-        secureTextEntry
-        error={submitted && confirmPasswordError}
-      />
-
-      {submitted && confirmPasswordError && (
-        <Text style={styles.validationError}>
-          Las contraseñas deben coincidir
-        </Text>
-      )}
-
-      {/* Mensaje de error de Supabase */}
-      {errorMessage !== "" && (
-        <Text style={styles.errorMessage}>
-          {errorMessage}
-        </Text>
-      )}
-
-      {/* Mensaje de registro exitoso */}
-      {successMessage !== "" && (
-        <Text style={styles.successMessage}>
-          {successMessage}
-        </Text>
-      )}
-
-      {/* Boton de registro */}
-      <TouchableOpacity
-        style={[
-          styles.button,
-          registering && styles.disabledButton,
-        ]}
-        onPress={handleRegister}
-        disabled={registering}
-      >
-        {registering ? (
-          <ActivityIndicator color="#FFFFFF" />
-        ) : (
-          <Text style={styles.buttonText}>
-            Registrarme
+        {submitted && emailError && (
+          <Text style={styles.validationError}>
+            Ingresa un correo válido
           </Text>
         )}
-      </TouchableOpacity>
+
+        {/* Contraseña */}
+        <CustomInput
+          placeholder="Contraseña"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          error={submitted && passwordError}
+        />
+
+        {submitted && passwordError && (
+          <Text style={styles.validationError}>
+            La contraseña debe tener al menos 6 caracteres
+          </Text>
+        )}
+
+        {/* Confirmar contraseña */}
+        <CustomInput
+          placeholder="Confirmar contraseña"
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+          secureTextEntry
+          error={submitted && confirmPasswordError}
+        />
+
+        {submitted && confirmPasswordError && (
+          <Text style={styles.validationError}>
+            Las contraseñas deben coincidir
+          </Text>
+        )}
+
+        {/* Mensaje de error de Supabase */}
+        {errorMessage !== "" && (
+          <Text style={styles.errorMessage}>
+            {errorMessage}
+          </Text>
+        )}
+
+        {/* Mensaje de registro exitoso */}
+        {successMessage !== "" && (
+          <Text style={styles.successMessage}>
+            {successMessage}
+          </Text>
+        )}
+
+        {/* Boton de registro */}
+        <TouchableOpacity
+          style={[
+            styles.button,
+            registering && styles.disabledButton,
+          ]}
+          onPress={handleRegister}
+          disabled={registering}
+        >
+          {registering ? (
+            <ActivityIndicator color={colors.buttonText} />
+          ) : (
+            <Text style={styles.buttonText}>
+              Registrarme
+            </Text>
+          )}
+        </TouchableOpacity>
+
+      </View>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    justifyContent: "center",
-    padding: 24,
-    backgroundColor: "#F5F6F9",
-  },
+// Estilos dinamicos
+const createStyles = (colors: typeof lightColors) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
 
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#0B2A5B",
-    textAlign: "center",
-    marginBottom: 8,
-  },
+    container: {
+      flexGrow: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 24,
+      backgroundColor: colors.background,
+    },
 
-  subtitle: {
-    fontSize: 15,
-    color: "#64748B",
-    textAlign: "center",
-    marginBottom: 30,
-  },
+    content: {
+      width: "100%",
+      maxWidth: 450,
+    },
 
-  button: {
-    backgroundColor: "#C8102E",
-    padding: 16,
-    borderRadius: 10,
-    alignItems: "center",
-    marginTop: 15,
-  },
+    title: {
+      fontSize: 28,
+      fontWeight: "bold",
+      color: colors.title,
+      textAlign: "center",
+      marginBottom: 8,
+    },
 
-  disabledButton: {
-    opacity: 0.6,
-  },
+    subtitle: {
+      fontSize: 15,
+      color: colors.secondaryText,
+      textAlign: "center",
+      marginBottom: 30,
+    },
 
-  buttonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
+    button: {
+      backgroundColor: colors.primary,
+      padding: 16,
+      borderRadius: 10,
+      alignItems: "center",
+      marginTop: 15,
+    },
 
-  validationError: {
-    color: "#C8102E",
-    fontSize: 12,
-    marginBottom: 10,
-  },
+    disabledButton: {
+      opacity: 0.6,
+    },
 
-  errorMessage: {
-    color: "#C8102E",
-    textAlign: "center",
-    marginTop: 10,
-  },
+    buttonText: {
+      color: colors.buttonText,
+      fontSize: 16,
+      fontWeight: "bold",
+    },
 
-  successMessage: {
-    color: "#16A34A",
-    textAlign: "center",
-    marginTop: 10,
-  },
-});
+    validationError: {
+      color: colors.error,
+      fontSize: 12,
+      marginBottom: 10,
+    },
+
+    errorMessage: {
+      color: colors.error,
+      textAlign: "center",
+      marginTop: 10,
+    },
+
+    successMessage: {
+      color: colors.success,
+      textAlign: "center",
+      marginTop: 10,
+    },
+  });

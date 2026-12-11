@@ -2,8 +2,8 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import TabNavigator from "./TabNavigator";
-import AdminDashboardScreen from "../screens/AdminDashboardScreen";
 import RegisterScreen from "../screens/RegisterScreen";
+import { useTheme } from "../contexts/ThemeContext";
 
 export type RootStackParamList = {
   MainTabs: undefined;
@@ -14,9 +14,23 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function StackNavigator() {
-  return (
-    <Stack.Navigator initialRouteName="MainTabs">
+  const { colors } = useTheme();
 
+  return (
+    <Stack.Navigator
+      initialRouteName="MainTabs"
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: colors.card,
+        },
+
+        headerTintColor: colors.title,
+
+        contentStyle: {
+          backgroundColor: colors.background,
+        },
+      }}
+    >
       <Stack.Screen
         name="MainTabs"
         component={TabNavigator}
@@ -24,17 +38,10 @@ export default function StackNavigator() {
       />
 
       <Stack.Screen
-        name="AdminDashboard"
-        component={AdminDashboardScreen}
-        options={{ title: "Administrador" }}
-      />
-
-      <Stack.Screen
         name="Register"
         component={RegisterScreen}
         options={{ title: "Registro" }}
       />
-
     </Stack.Navigator>
   );
 }
