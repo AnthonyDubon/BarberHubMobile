@@ -13,12 +13,14 @@ import type { RouteProp } from "@react-navigation/native";
 import type { RootTabParamList } from "../navigation/TabNavigator";
 
 import { useTheme } from "../contexts/ThemeContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import type { lightColors } from "../theme/colors";
 
 export default function BookingScreen() {
 
   // Obtenemos los colores del tema actual
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const styles = createStyles(colors);
 
   // Recibimos el servicio seleccionado
@@ -48,21 +50,21 @@ export default function BookingScreen() {
     <View style={styles.container}>
 
       <Text style={styles.title}>
-        Reservar cita
+        {t.bookAppointment}
       </Text>
 
       <Text style={styles.subtitle}>
-        Ingresa tus datos para continuar
+        {t.bookingSubtitle}
       </Text>
 
       {/* Servicio seleccionado */}
       <Text style={styles.selectedService}>
-        Servicio: {servicio ?? "Sin seleccionar"}
+        {t.service}: {servicio === "haircut" || servicio === "beard" || servicio === "haircutBeard" ? t[servicio] : t.notSelected}
       </Text>
 
       {/* Campo de nombre */}
       <CustomInput
-        placeholder="Nombre completo"
+        placeholder={t.fullName}
         value={nombre}
         onChangeText={setNombre}
         error={nombreError}
@@ -70,13 +72,13 @@ export default function BookingScreen() {
 
       {nombreError && (
         <Text style={styles.errorText}>
-          El nombre es obligatorio
+          {t.requiredName}
         </Text>
       )}
 
       {/* Campo de telefono */}
       <CustomInput
-        placeholder="Teléfono"
+        placeholder={t.phone}
         value={telefono}
         onChangeText={setTelefono}
         keyboardType="phone-pad"
@@ -85,7 +87,7 @@ export default function BookingScreen() {
 
       {telefonoError && (
         <Text style={styles.errorText}>
-          El teléfono debe tener 8 dígitos
+          {t.invalidPhone}
         </Text>
       )}
 
@@ -95,14 +97,14 @@ export default function BookingScreen() {
         onPress={handleReservar}
       >
         <Text style={styles.buttonText}>
-          Continuar
+          {t.continueButton}
         </Text>
       </Pressable>
 
       {/* Mensaje de validacion exitosa */}
       {reservaValida && (
         <Text style={styles.successText}>
-          Datos validados correctamente
+          {t.validData}
         </Text>
       )}
 
@@ -168,3 +170,4 @@ const createStyles = (colors: typeof lightColors) =>
       fontWeight: "bold",
     },
   });
+

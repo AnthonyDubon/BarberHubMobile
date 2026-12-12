@@ -12,10 +12,12 @@ import {
 import CustomInput from "../components/CustomInput";
 import { useAuth } from "../contexts/AuthContext";
 import { useTheme } from "../contexts/ThemeContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import type { lightColors } from "../theme/colors";
 
 export default function RegisterScreen() {
   const { signUp } = useAuth();
+  const { t } = useLanguage();
 
   // Obtenemos los colores del tema actual
   const { colors } = useTheme();
@@ -56,18 +58,14 @@ export default function RegisterScreen() {
     try {
       await signUp(email.trim(), password);
 
-      setSuccessMessage("Solicitud de registro exitosa");
+      setSuccessMessage("registerSuccess");
 
       setEmail("");
       setPassword("");
       setConfirmPassword("");
       setSubmitted(false);
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Ocurrió un error al registrar el usuario"
-      );
+      setErrorMessage("registerError");
     } finally {
       setRegistering(false);
     }
@@ -81,15 +79,15 @@ export default function RegisterScreen() {
     >
       <View style={styles.content}>
 
-        <Text style={styles.title}>Crear cuenta</Text>
+        <Text style={styles.title}>{t.createAccount}</Text>
 
         <Text style={styles.subtitle}>
-          Regístrate para acceder a BarberHub
+          {t.registerSubtitle}
         </Text>
 
         {/* Correo electronico */}
         <CustomInput
-          placeholder="Correo electrónico"
+          placeholder={t.email}
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
@@ -98,13 +96,13 @@ export default function RegisterScreen() {
 
         {submitted && emailError && (
           <Text style={styles.validationError}>
-            Ingresa un correo válido
+            {t.invalidEmail}
           </Text>
         )}
 
         {/* Contraseña */}
         <CustomInput
-          placeholder="Contraseña"
+          placeholder={t.password}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -113,13 +111,13 @@ export default function RegisterScreen() {
 
         {submitted && passwordError && (
           <Text style={styles.validationError}>
-            La contraseña debe tener al menos 6 caracteres
+            {t.passwordLength}
           </Text>
         )}
 
         {/* Confirmar contraseña */}
         <CustomInput
-          placeholder="Confirmar contraseña"
+          placeholder={t.confirmPassword}
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           secureTextEntry
@@ -128,21 +126,21 @@ export default function RegisterScreen() {
 
         {submitted && confirmPasswordError && (
           <Text style={styles.validationError}>
-            Las contraseñas deben coincidir
+            {t.passwordMismatch}
           </Text>
         )}
 
         {/* Mensaje de error de Supabase */}
         {errorMessage !== "" && (
           <Text style={styles.errorMessage}>
-            {errorMessage}
+            {t.registerError}
           </Text>
         )}
 
         {/* Mensaje de registro exitoso */}
         {successMessage !== "" && (
           <Text style={styles.successMessage}>
-            {successMessage}
+            {t.registerSuccess}
           </Text>
         )}
 
@@ -159,7 +157,7 @@ export default function RegisterScreen() {
             <ActivityIndicator color={colors.buttonText} />
           ) : (
             <Text style={styles.buttonText}>
-              Registrarme
+              {t.signUp}
             </Text>
           )}
         </TouchableOpacity>
@@ -241,3 +239,4 @@ const createStyles = (colors: typeof lightColors) =>
       marginTop: 10,
     },
   });
+

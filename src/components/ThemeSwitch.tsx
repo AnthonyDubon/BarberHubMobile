@@ -1,9 +1,11 @@
 
 import { View, Text, Switch, StyleSheet } from "react-native";
 import { useTheme } from "../contexts/ThemeContext";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export default function ThemeSwitch() {
   const { theme, colors, toggleTheme } = useTheme();
+  const { t } = useLanguage();
 
   return (
     <View
@@ -13,7 +15,7 @@ export default function ThemeSwitch() {
       ]}
     >
       <Text style={[styles.label, { color: colors.text }]}>
-        Modo oscuro
+      {t.darkMode}
       </Text>
 
       <Switch

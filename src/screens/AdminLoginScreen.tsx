@@ -11,6 +11,7 @@ import {
 
 import CustomInput from "../components/CustomInput";
 import ThemeSwitch from "../components/ThemeSwitch";
+import LanguageSwitch from "../components/LanguageSwitch";
 
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -18,16 +19,20 @@ import type { RootStackParamList } from "../navigation/StackNavigator";
 
 import { useAuth } from "../contexts/AuthContext";
 import { useTheme } from "../contexts/ThemeContext";
+import { useLanguage } from "../contexts/LanguageContext";
+
+import type { lightColors } from "../theme/colors";
+import type { translations } from "../i18n/translations";
 
 export default function AdminLoginScreen() {
+
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  // Contexto de autenticacion
+  // Consumimos nuestros tres contextos globales
   const { user, loading, signIn, signOut } = useAuth();
-
-  // Contexto del tema
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   const styles = createStyles(colors);
 
@@ -36,7 +41,9 @@ export default function AdminLoginScreen() {
   const [password, setPassword] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [processing, setProcessing] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+
+  const [errorMessage, setErrorMessage] =
+    useState<keyof typeof translations.es | "">("");
 
   // Validaciones
   const emailError =
@@ -44,7 +51,7 @@ export default function AdminLoginScreen() {
 
   const passwordError = password.trim() === "";
 
-  // Inicio de sesion
+  // Iniciar sesion
   const handleLogin = async () => {
     setSubmitted(true);
     setErrorMessage("");
@@ -61,18 +68,25 @@ export default function AdminLoginScreen() {
       setEmail("");
       setPassword("");
       setSubmitted(false);
+
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Error al iniciar sesión"
-      );
+
+      if (
+        error instanceof Error &&
+        "code" in error &&
+        error.code === "invalid_credentials"
+      ) {
+        setErrorMessage("invalidCredentials");
+      } else {
+        setErrorMessage("loginError");
+      }
+
     } finally {
       setProcessing(false);
     }
   };
 
-  // Cierre de sesion
+  // Cerrar sesion
   const handleLogout = async () => {
     setProcessing(true);
     setErrorMessage("");
@@ -80,13 +94,13 @@ export default function AdminLoginScreen() {
     try {
       await signOut();
     } catch (error) {
-      setErrorMessage("No se pudo cerrar la sesión");
+      setErrorMessage("logoutError");
     } finally {
       setProcessing(false);
     }
   };
 
-  // Recuperacion de la sesion
+  // Esperamos mientras se recupera la sesion
   if (loading) {
     return (
       <View style={styles.container}>
@@ -106,18 +120,20 @@ export default function AdminLoginScreen() {
     >
       <View style={styles.content}>
 
-        {/* Usuario autenticado */}
         {user ? (
           <>
-            <Text style={styles.title}>Mi cuenta</Text>
+            {/* Usuario autenticado */}
+            <Text style={styles.title}>
+              {t.myAccount}
+            </Text>
 
             <Text style={styles.subtitle}>
-              Bienvenido a BarberHub
+              {t.welcome}
             </Text>
 
             <View style={styles.accountCard}>
               <Text style={styles.accountLabel}>
-                Correo electrónico
+                {t.email}
               </Text>
 
               <Text style={styles.accountEmail}>
@@ -125,13 +141,13 @@ export default function AdminLoginScreen() {
               </Text>
 
               <Text style={styles.successText}>
-                Sesión activa
+                {t.activeSession}
               </Text>
             </View>
 
             {errorMessage !== "" && (
               <Text style={styles.errorText}>
-                {errorMessage}
+                {t[errorMessage]}
               </Text>
             )}
 
@@ -147,22 +163,24 @@ export default function AdminLoginScreen() {
                 <ActivityIndicator color={colors.buttonText} />
               ) : (
                 <Text style={styles.buttonText}>
-                  Cerrar sesión
+                  {t.signOut}
                 </Text>
               )}
             </Pressable>
           </>
         ) : (
           <>
-            {/* Usuario sin autenticar */}
-            <Text style={styles.title}>Iniciar sesión</Text>
+            {/* Formulario de inicio de sesion */}
+            <Text style={styles.title}>
+              {t.signIn}
+            </Text>
 
             <Text style={styles.subtitle}>
-              Accede a tu cuenta de BarberHub
+              {t.loginSubtitle}
             </Text>
 
             <CustomInput
-              placeholder="Correo electrónico"
+              placeholder={t.email}
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -171,12 +189,12 @@ export default function AdminLoginScreen() {
 
             {submitted && emailError && (
               <Text style={styles.errorText}>
-                Ingresa un correo válido
+                {t.invalidEmail}
               </Text>
             )}
 
             <CustomInput
-              placeholder="Contraseña"
+              placeholder={t.password}
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -185,13 +203,13 @@ export default function AdminLoginScreen() {
 
             {submitted && passwordError && (
               <Text style={styles.errorText}>
-                La contraseña es obligatoria
+                {t.requiredPassword}
               </Text>
             )}
 
             {errorMessage !== "" && (
               <Text style={styles.errorText}>
-                {errorMessage}
+                {t[errorMessage]}
               </Text>
             )}
 
@@ -207,7 +225,7 @@ export default function AdminLoginScreen() {
                 <ActivityIndicator color={colors.buttonText} />
               ) : (
                 <Text style={styles.buttonText}>
-                  Iniciar sesión
+                  {t.signIn}
                 </Text>
               )}
             </Pressable>
@@ -218,19 +236,20 @@ export default function AdminLoginScreen() {
               disabled={processing}
             >
               <Text style={styles.registerText}>
-                ¿No tienes una cuenta? Regístrate
+                {t.noAccount}
               </Text>
             </Pressable>
           </>
         )}
 
-        {/* Configuracion del tema */}
+        {/* Configuracion */}
         <View style={styles.settings}>
           <Text style={styles.settingsTitle}>
-            Configuración
+            {t.settings}
           </Text>
 
           <ThemeSwitch />
+          <LanguageSwitch />
         </View>
 
       </View>
@@ -238,10 +257,6 @@ export default function AdminLoginScreen() {
   );
 }
 
-// Tipo de los colores
-import type { lightColors } from "../theme/colors";
-
-// Estilos dinamicos
 const createStyles = (colors: typeof lightColors) =>
   StyleSheet.create({
     screen: {

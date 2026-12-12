@@ -13,30 +13,31 @@ import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import type { RootTabParamList } from "../navigation/TabNavigator";
 
 import { useTheme } from "../contexts/ThemeContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import type { lightColors } from "../theme/colors";
 
 // Arreglo de servicios disponibles
 const services = [
   {
     id: 1,
-    name: "Corte de cabello",
-    description: "Un corte personalizado para tu estilo.",
+    name: "haircut",
+    description: "haircutDescription",
     duration: "30 min",
     price: 80,
     icon: "content-cut",
   },
   {
     id: 2,
-    name: "Arreglo de barba",
-    description: "Perfilado y cuidado de barba.",
+    name: "beard",
+    description: "beardDescription",
     duration: "20 min",
     price: 60,
     icon: "face-man",
   },
   {
     id: 3,
-    name: "Corte + barba",
-    description: "El servicio completo para renovar tu imagen.",
+    name: "haircutBeard",
+    description: "haircutBeardDescription",
     duration: "60 min",
     price: 180,
     icon: "auto-fix",
@@ -50,6 +51,7 @@ export default function ServicesScreen() {
 
   // Obtenemos los colores del tema actual
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   // Generamos los estilos dinamicos
   const styles = createStyles(colors);
@@ -58,11 +60,11 @@ export default function ServicesScreen() {
     <ScrollView style={styles.container}>
 
       <Text style={styles.title}>
-        Nuestros servicios
+        {t.ourServices}
       </Text>
 
       <Text style={styles.subtitle}>
-        Elegí el servicio que mejor se adapte a tu estilo.
+        {t.servicesSubtitle}
       </Text>
 
       {/* Recorremos el arreglo de servicios */}
@@ -81,7 +83,7 @@ export default function ServicesScreen() {
 
             <View style={styles.serviceInfo}>
               <Text style={styles.serviceName}>
-                {service.name}
+                {t[service.name]}
               </Text>
 
               <Text style={styles.duration}>
@@ -96,7 +98,7 @@ export default function ServicesScreen() {
           </View>
 
           <Text style={styles.description}>
-            {service.description}
+            {t[service.description]}
           </Text>
 
           {/* Enviamos el servicio seleccionado a Reservar */}
@@ -109,7 +111,7 @@ export default function ServicesScreen() {
             }
           >
             <Text style={styles.buttonText}>
-              Seleccionar servicio
+              {t.selectService}
             </Text>
           </Pressable>
 
@@ -202,3 +204,4 @@ const createStyles = (colors: typeof lightColors) =>
       fontWeight: "bold",
     },
   });
+

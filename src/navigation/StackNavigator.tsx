@@ -3,7 +3,9 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import TabNavigator from "./TabNavigator";
 import RegisterScreen from "../screens/RegisterScreen";
+
 import { useTheme } from "../contexts/ThemeContext";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export type RootStackParamList = {
   MainTabs: undefined;
@@ -14,7 +16,9 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function StackNavigator() {
+
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   return (
     <Stack.Navigator
@@ -40,7 +44,7 @@ export default function StackNavigator() {
       <Stack.Screen
         name="Register"
         component={RegisterScreen}
-        options={{ title: "Registro" }}
+        options={{ title: t.register }}
       />
     </Stack.Navigator>
   );

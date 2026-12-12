@@ -8,6 +8,7 @@ import BookingScreen from "../screens/BookingScreen";
 import AdminLoginScreen from "../screens/AdminLoginScreen";
 
 import { useTheme } from "../contexts/ThemeContext";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export type RootTabParamList = {
   Home: undefined;
@@ -19,8 +20,10 @@ export type RootTabParamList = {
 const Tab = createBottomTabNavigator<RootTabParamList>();
 
 export default function TabNavigator() {
-  // Obtenemos los colores del tema actual
+
+  // Obtenemos los colores y las traducciones
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   return (
     <Tab.Navigator
@@ -45,7 +48,7 @@ export default function TabNavigator() {
         name="Home"
         component={HomeScreen}
         options={{
-          title: "Inicio",
+          title: t.home,
           headerShown: false,
           tabBarIcon: ({ color, size }) => (
             <Ionicons
@@ -61,7 +64,7 @@ export default function TabNavigator() {
         name="Services"
         component={ServicesScreen}
         options={{
-          title: "Servicios",
+          title: t.services,
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons
               name="content-cut"
@@ -76,7 +79,7 @@ export default function TabNavigator() {
         name="Booking"
         component={BookingScreen}
         options={{
-          title: "Reservar",
+          title: t.booking,
           tabBarIcon: ({ color, size }) => (
             <Ionicons
               name="calendar-outline"
@@ -91,7 +94,7 @@ export default function TabNavigator() {
         name="AdminLogin"
         component={AdminLoginScreen}
         options={{
-          title: "Cuenta",
+          title: t.account,
           tabBarIcon: ({ color, size }) => (
             <Ionicons
               name="person-outline"

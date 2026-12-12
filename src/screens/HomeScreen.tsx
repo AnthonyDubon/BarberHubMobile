@@ -14,6 +14,7 @@ import type { RootTabParamList } from "../navigation/TabNavigator";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 
 import { useTheme } from "../contexts/ThemeContext";
+import { useLanguage } from "../contexts/LanguageContext";
 import type { lightColors } from "../theme/colors";
 
 export default function HomeScreen() {
@@ -22,6 +23,7 @@ export default function HomeScreen() {
 
   // Obtenemos los colores del tema actual
   const { colors } = useTheme();
+  const { t } = useLanguage();
 
   // Generamos los estilos dinamicos
   const styles = createStyles(colors);
@@ -47,7 +49,7 @@ export default function HomeScreen() {
           <Text style={styles.label}>BARBERHUB</Text>
 
           <Text style={styles.title}>
-            Tu próximo corte empieza aquí.
+            {t.heroTitle}
           </Text>
 
           <Image
@@ -57,8 +59,7 @@ export default function HomeScreen() {
           />
 
           <Text style={styles.description}>
-            Elige tu servicio, selecciona tu barbero
-            y reserva tu cita en pocos minutos.
+            {t.heroDescription}
           </Text>
 
           <Pressable
@@ -66,14 +67,14 @@ export default function HomeScreen() {
             onPress={() => navigation.navigate("Booking")}
           >
             <Text style={styles.buttonText}>
-              Reservar cita
+              {t.bookAppointment}
             </Text>
           </Pressable>
         </View>
 
         {/* Seccion de servicios */}
         <Text style={styles.sectionTitle}>
-          Nuestros servicios
+          {t.ourServices}
         </Text>
 
         <View style={styles.services}>
@@ -86,11 +87,11 @@ export default function HomeScreen() {
             />
 
             <Text style={styles.serviceName}>
-              Corte de cabello
+              {t.haircut}
             </Text>
 
             <Text style={styles.serviceDescription}>
-              Estilo a tu medida
+              {t.haircutStyle}
             </Text>
           </View>
 
@@ -102,11 +103,11 @@ export default function HomeScreen() {
             />
 
             <Text style={styles.serviceName}>
-              Arreglo de barba
+              {t.beard}
             </Text>
 
             <Text style={styles.serviceDescription}>
-              Cuidado y precisión
+              {t.beardStyle}
             </Text>
           </View>
 
@@ -221,3 +222,4 @@ const createStyles = (colors: typeof lightColors) =>
       marginTop: 6,
     },
   });
+
