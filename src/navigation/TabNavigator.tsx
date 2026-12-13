@@ -1,4 +1,5 @@
 
+import type { ServiceId } from "../types/service";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 
@@ -13,8 +14,8 @@ import { useLanguage } from "../contexts/LanguageContext";
 export type RootTabParamList = {
   Home: undefined;
   Services: undefined;
-  Booking: { servicio?: string } | undefined;
-  AdminLogin: undefined;
+  Booking: { servicio?: ServiceId } | undefined;
+  AdminLogin: { bookingService?: ServiceId } | undefined;
 };
 
 const Tab = createBottomTabNavigator<RootTabParamList>();

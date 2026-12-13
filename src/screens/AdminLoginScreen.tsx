@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   View,
   Text,
@@ -13,8 +13,12 @@ import CustomInput from "../components/CustomInput";
 import ThemeSwitch from "../components/ThemeSwitch";
 import LanguageSwitch from "../components/LanguageSwitch";
 
-import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useFocusEffect } from "@react-navigation/native";
+import type { CompositeScreenProps } from "@react-navigation/native";
+import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import type { RootTabParamList } from "../navigation/TabNavigator";
+import { isAdmin } from "../services/appointmentService";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/StackNavigator";
 
 import { useAuth } from "../contexts/AuthContext";
@@ -24,10 +28,12 @@ import { useLanguage } from "../contexts/LanguageContext";
 import type { lightColors } from "../theme/colors";
 import type { translations } from "../i18n/translations";
 
-export default function AdminLoginScreen() {
+type Props = CompositeScreenProps<
+  BottomTabScreenProps<RootTabParamList, "AdminLogin">,
+  NativeStackScreenProps<RootStackParamList, "MainTabs">
+>;
 
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+export default function AdminLoginScreen({ navigation, route }: Props) {
 
   // Consumimos nuestros tres contextos globales
   const { user, loading, signIn, signOut } = useAuth();
@@ -35,6 +41,30 @@ export default function AdminLoginScreen() {
   const { t } = useLanguage();
 
   const styles = createStyles(colors);
+
+  const [adminId, setAdminId] = useState<string>();
+  const [roleFailed, setRoleFailed] = useState(false);
+  const userId = user?.id;
+  const bookingService = route.params?.bookingService;
+
+  useFocusEffect(useCallback(() => {
+    if (userId && bookingService) {
+      navigation.setParams({ bookingService: undefined });
+      navigation.navigate("Booking", { servicio: bookingService });
+    }
+  }, [navigation, bookingService, userId]));
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    setAdminId(undefined);
+    setRoleFailed(false);
+    if (userId) {
+      isAdmin()
+        .then((allowed) => { if (active && allowed) setAdminId(userId); })
+        .catch(() => { if (active) setRoleFailed(true); });
+    }
+    return () => { active = false; };
+  }, [userId]));
 
   // Estados del formulario
   const [email, setEmail] = useState("");
@@ -93,7 +123,7 @@ export default function AdminLoginScreen() {
 
     try {
       await signOut();
-    } catch (error) {
+    } catch {
       setErrorMessage("logoutError");
     } finally {
       setProcessing(false);
@@ -167,6 +197,15 @@ export default function AdminLoginScreen() {
                 </Text>
               )}
             </Pressable>
+            <Pressable style={styles.button} disabled={processing} onPress={() => navigation.navigate("MyAppointments")}>
+              <Text style={styles.buttonText}>{t.myAppointments}</Text>
+            </Pressable>
+            {adminId === user.id && (
+              <Pressable style={styles.button} disabled={processing} onPress={() => navigation.navigate("AdminDashboard")}>
+                <Text style={styles.buttonText}>{t.adminDashboard}</Text>
+              </Pressable>
+            )}
+            {roleFailed && <Text style={styles.errorText}>{t.loadError}</Text>}
           </>
         ) : (
           <>

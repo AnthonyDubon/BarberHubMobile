@@ -1,5 +1,10 @@
 
+import { useCallback, useState } from "react";
+
+import { listServices } from "../services/barberService";
+import type { Service } from "../types/service";
 import {
+  ActivityIndicator,
   View,
   Text,
   ScrollView,
@@ -8,7 +13,7 @@ import {
 } from "react-native";
 
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import type { RootTabParamList } from "../navigation/TabNavigator";
 
@@ -16,33 +21,11 @@ import { useTheme } from "../contexts/ThemeContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import type { lightColors } from "../theme/colors";
 
-// Arreglo de servicios disponibles
-const services = [
-  {
-    id: 1,
-    name: "haircut",
-    description: "haircutDescription",
-    duration: "30 min",
-    price: 80,
-    icon: "content-cut",
-  },
-  {
-    id: 2,
-    name: "beard",
-    description: "beardDescription",
-    duration: "20 min",
-    price: 60,
-    icon: "face-man",
-  },
-  {
-    id: 3,
-    name: "haircutBeard",
-    description: "haircutBeardDescription",
-    duration: "60 min",
-    price: 180,
-    icon: "auto-fix",
-  },
-] as const;
+const serviceDetails = {
+  haircut: { description: "haircutDescription", icon: "content-cut" },
+  beard: { description: "beardDescription", icon: "face-man" },
+  haircutBeard: { description: "haircutBeardDescription", icon: "auto-fix" },
+} as const;
 
 export default function ServicesScreen() {
 
@@ -56,6 +39,24 @@ export default function ServicesScreen() {
   // Generamos los estilos dinamicos
   const styles = createStyles(colors);
 
+  const [retry, setRetry] = useState(0);
+  const [catalog, setCatalog] = useState<{ items: Service[]; retry: number }>();
+  const services = catalog?.retry === retry ? catalog?.items ?? [] : [];
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    setLoading(true);
+    setFailed(false);
+    listServices()
+      .then((result) => { if (active) setCatalog({ items: result, retry }); })
+      .catch(() => { if (active) setFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [retry]));
+
   return (
     <ScrollView style={styles.container}>
 
@@ -67,15 +68,20 @@ export default function ServicesScreen() {
         {t.servicesSubtitle}
       </Text>
 
-      {/* Recorremos el arreglo de servicios */}
-      {services.map((service) => (
+      {loading && <ActivityIndicator color={colors.primary} />}
+      {failed && (
+        <Pressable onPress={() => setRetry(retry + 1)}>
+          <Text style={{ color: colors.error }}>{t.loadError} {t.retry}</Text>
+        </Pressable>
+      )}
+      {!loading && !failed && services.map((service) => (
         <View key={service.id} style={styles.card}>
 
           <View style={styles.cardHeader}>
 
             <View style={styles.iconContainer}>
               <MaterialCommunityIcons
-                name={service.icon}
+                name={serviceDetails[service.id].icon}
                 size={28}
                 color={colors.error}
               />
@@ -83,11 +89,11 @@ export default function ServicesScreen() {
 
             <View style={styles.serviceInfo}>
               <Text style={styles.serviceName}>
-                {t[service.name]}
+                {t[service.id]}
               </Text>
 
               <Text style={styles.duration}>
-                {service.duration}
+                {service.duration_minutes} min
               </Text>
             </View>
 
@@ -98,7 +104,7 @@ export default function ServicesScreen() {
           </View>
 
           <Text style={styles.description}>
-            {t[service.description]}
+            {t[serviceDetails[service.id].description]}
           </Text>
 
           {/* Enviamos el servicio seleccionado a Reservar */}
@@ -106,7 +112,7 @@ export default function ServicesScreen() {
             style={styles.button}
             onPress={() =>
               navigation.navigate("Booking", {
-                servicio: service.name,
+                servicio: service.id,
               })
             }
           >

@@ -64,7 +64,7 @@ export default function RegisterScreen() {
       setPassword("");
       setConfirmPassword("");
       setSubmitted(false);
-    } catch (error) {
+    } catch {
       setErrorMessage("registerError");
     } finally {
       setRegistering(false);

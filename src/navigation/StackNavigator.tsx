@@ -2,14 +2,21 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import TabNavigator from "./TabNavigator";
+import type { NavigatorScreenParams } from "@react-navigation/native";
+import type { RootTabParamList } from "./TabNavigator";
+import AdminDashboardScreen from "../screens/AdminDashboardScreen";
+import MyAppointmentsScreen from "../screens/MyAppointmentsScreen";
+import EditAppointmentScreen from "../screens/EditAppointmentScreen";
 import RegisterScreen from "../screens/RegisterScreen";
 
 import { useTheme } from "../contexts/ThemeContext";
 import { useLanguage } from "../contexts/LanguageContext";
 
 export type RootStackParamList = {
-  MainTabs: undefined;
-  AdminDashboard: { email: string };
+  MainTabs: NavigatorScreenParams<RootTabParamList> | undefined;
+  AdminDashboard: undefined;
+  MyAppointments: undefined;
+  EditAppointment: { id: string };
   Register: undefined;
 };
 
@@ -40,6 +47,10 @@ export default function StackNavigator() {
         component={TabNavigator}
         options={{ headerShown: false }}
       />
+
+      <Stack.Screen name="AdminDashboard" component={AdminDashboardScreen} options={{ title: t.adminDashboard }} />
+      <Stack.Screen name="MyAppointments" component={MyAppointmentsScreen} options={{ title: t.myAppointments }} />
+      <Stack.Screen name="EditAppointment" component={EditAppointmentScreen} options={{ title: t.editAppointment }} />
 
       <Stack.Screen
         name="Register"
