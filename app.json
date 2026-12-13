@@ -24,6 +24,12 @@
     },
     "plugins": [
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f19079de-35aa-4dcc-886a-c44ceadb102c"
+      }
+    },
+    "owner": "anthonydubon"
   }
 }
