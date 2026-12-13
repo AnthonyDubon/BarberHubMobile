@@ -8,6 +8,7 @@ import {
   Image,
 } from "react-native";
 
+import WeatherCard from "../components/WeatherCard";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { RootTabParamList } from "../navigation/TabNavigator";
@@ -73,6 +74,8 @@ export default function HomeScreen() {
         </View>
 
         {/* Seccion de servicios */}
+        <WeatherCard />
+
         <Text style={styles.sectionTitle}>
           {t.ourServices}
         </Text>
